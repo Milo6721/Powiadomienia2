@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Powiadomienia</title>
+<style>
+body{
+  background:#111;
+  color:white;
+  font-family:sans-serif;
+  text-align:center;
+  padding-top:100px;
+}
+button{
+  padding:15px 30px;
+  font-size:18px;
+  margin:20px;
+  cursor:pointer;
+}
+</style>
+</head>
+<body>
+
+<h1>Kilknij po informacje</h1>
+<button onclick="sendNotification()">Więcej o nas</button>
+
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sww.js")
+    .then(()=>console.log("Service Worker zarejestrowany"))
+    .catch(err=>console.error(err));
+}
+
+// Wyślij powiadomienia
+function sendNotification(){
+  if(Notification.permission !== "granted"){
+    Notification.requestPermission().then(permission=>{
+      if(permission === "granted") triggerNotifications();
+    });
+  } else {
+    triggerNotifications();
+  }
+}
+
+function triggerNotifications(){
+  navigator.serviceWorker.ready.then(registration=>{
+    // Pierwsze powiadomienie
+    registration.showNotification("Zgoda na pobranie", {
+      body: "Zgodziłeś się na pobranie dokumentu",
+      icon: "https://cdn-icons-png.flaticon.com/512/190/190411.png", // zielony ptaszek
+      requireInteraction: true
+    });
+
+    // Drugie powiadomienie po 2 sekundy
+    setTimeout(()=>{
+      registration.showNotification("Podziękowanie", {
+        body: "Dziękujemy za skorzystanie z naszych usług",
+        icon: "https://cdn-icons-png.flaticon.com/512/1828/1828884.png",
+        requireInteraction: true
+      });
+    }, 2000);
+
+    // Trzecie powiadomienie po 4 sekundy
+    setTimeout(()=>{
+      registration.showNotification("Rozpoczynamy pobieranie", {
+        body: "Pobieranie rozpoczęte",
+        icon: "https://cdn-icons-png.flaticon.com/512/2910/2910765.png", // wymyślony inny obrazek
+        requireInteraction: true
+      });
+    }, 4000);
+  });
+}
+</script>
+
+</body>
+</html>
